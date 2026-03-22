@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Your Weekly Plant-Powered Menu</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root {
+  --forest: #1E3A1A;
+  --fern: #2D5A1B;
+  --moss: #4A7C2F;
+  --sage: #7AAD5A;
+  --mint: #B8D9A0;
+  --pale: #EEF7E8;
+  --cream: #FAF7F2;
+  --parchment: #F2EDE3;
+  --gold: #C8953A;
+  --gold-light: #FDF3E3;
+  --rust: #C0572A;
+  --dark: #1A1A1A;
+  --mid: #444;
+  --soft: #777;
+  --line: #DDE8D5;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--cream);
+  color: var(--dark);
+  min-height: 100vh;
+}
+
+/* ---- HERO ---- */
+.hero {
+  background: var(--forest);
+  padding: 52px 24px 44px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 20% 50%, rgba(74,124,47,0.25) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 30%, rgba(200,149,58,0.12) 0%, transparent 50%);
+  pointer-events: none;
+}
+.hero-badge {
+  display: inline-block;
+  border: 1px solid rgba(184,217,160,0.4);
+  color: var(--mint);
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  padding: 5px 16px;
+  border-radius: 40px;
+  margin-bottom: 18px;
+  font-weight: 500;
+}
+.hero h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2.2rem, 6vw, 3.6rem);
+  color: #fff;
+  line-height: 1.15;
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+.hero h1 em { color: var(--sage); font-style: italic; }
+.hero-sub {
+  color: rgba(255,255,255,0.6);
+  font-size: 13px;
+  font-weight: 300;
+  margin-bottom: 24px;
+  line-height: 1.6;
+}
+.hero-stats {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.hero-pill {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.12);
+  color: rgba(255,255,255,0.75);
+  padding: 6px 14px;
+  border-radius: 40px;
+  font-size: 11.5px;
+  font-weight: 400;
+}
+
+/* ---- LAYOUT ---- */
+.container { max-width: 900px; margin: 0 auto; padding: 40px 20px 80px; }
+
+/* ---- INSTRUCTIONS ---- */
+.instructions {
+  background: var(--gold-light);
+  border: 1px solid rgba(200,149,58,0.25);
+  border-left: 4px solid var(--gold);
+  border-radius: 12px;
+  padding: 18px 22px;
+  margin-bottom: 36px;
+  font-size: 13.5px;
+  color: var(--mid);
+  line-height: 1.65;
+}
+.instructions strong { color: var(--forest); }
+
+/* ---- SECTION HEADER ---- */
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+  margin-top: 44px;
+}
+.section-icon {
+  width: 48px; height: 48px;
+  background: var(--fern);
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(45,90,27,0.25);
+}
+.section-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.9rem;
+  font-weight: 700;
+  color: var(--forest);
+  line-height: 1;
+}
+.section-count {
+  font-size: 12px;
+  color: var(--soft);
+  font-weight: 300;
+  margin-top: 3px;
+}
+
+/* ---- MEAL CARD ---- */
+.meals-grid { display: flex; flex-direction: column; gap: 16px; }
+
+.meal-card {
+  background: #fff;
+  border-radius: 16px;
+  border: 1.5px solid var(--line);
+  overflow: hidden;
+  transition: box-shadow 0.2s, border-color 0.2s, transform 0.15s;
+}
+.meal-card:hover { box-shadow: 0 6px 24px rgba(30,58,26,0.08); transform: translateY(-1px); }
+.meal-card.approved { border-color: var(--moss); background: #FAFFF8; }
+.meal-card.swap-requested { border-color: var(--rust); background: #FFF8F6; }
+
+.card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+}
+
+.card-day {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  transform: rotate(180deg);
+  background: var(--pale);
+  color: var(--moss);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 16px 10px;
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-right: 1px solid var(--line);
+  flex-shrink: 0;
+}
+
+.card-body { flex: 1; padding: 20px 22px; }
+
+.card-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--forest);
+  margin-bottom: 8px;
+  line-height: 1.3;
+}
+
+.card-desc {
+  font-size: 13.5px;
+  color: var(--mid);
+  line-height: 1.65;
+  margin-bottom: 14px;
+  font-weight: 300;
+}
+
+/* ---- INGREDIENTS ---- */
+.ingredients-toggle {
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  color: var(--moss);
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.15s;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ingredients-toggle:hover { background: var(--pale); border-color: var(--sage); }
+.toggle-arrow { transition: transform 0.2s; }
+.ingredients-toggle.open .toggle-arrow { transform: rotate(180deg); }
+
+.ingredients-list {
+  display: none;
+  background: var(--parchment);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+.ingredients-list.visible { display: block; }
+.ingredients-list ul {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px 20px;
+}
+.ingredients-list li {
+  font-size: 12.5px;
+  color: var(--mid);
+  font-weight: 300;
+  padding-left: 14px;
+  position: relative;
+  line-height: 1.5;
+}
+.ingredients-list li::before {
+  content: '✦';
+  position: absolute;
+  left: 0;
+  color: var(--sage);
+  font-size: 8px;
+  top: 4px;
+}
+.ingredients-list strong { color: var(--forest); font-weight: 600; }
+
+@media (max-width: 480px) {
+  .ingredients-list ul { grid-template-columns: 1fr; }
+}
+
+/* ---- NUTRITION STRIP ---- */
+.nutrition-strip {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.nutr-pill {
+  background: var(--pale);
+  border: 1px solid var(--line);
+  border-radius: 40px;
+  padding: 4px 11px;
+  font-size: 11px;
+  color: var(--moss);
+  font-weight: 500;
+}
+.nutr-pill.cal { background: var(--gold-light); color: var(--gold); border-color: rgba(200,149,58,0.2); }
+.nutr-pill.plants { background: #E8F4FF; color: #2D6A9F; border-color: #BDD9F0; }
+
+/* ---- APPROVAL ROW ---- */
+.approval-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.approval-row span {
+  font-size: 12px;
+  color: var(--soft);
+  font-weight: 500;
+  margin-right: 4px;
+}
+
+.btn-approve, .btn-swap {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 16px;
+  border-radius: 40px;
+  border: 1.5px solid;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+.btn-approve {
+  border-color: var(--moss);
+  color: var(--moss);
+  background: transparent;
+}
+.btn-approve:hover, .btn-approve.active {
+  background: var(--moss);
+  color: white;
+  box-shadow: 0 3px 10px rgba(74,124,47,0.25);
+}
+.btn-swap {
+  border-color: var(--rust);
+  color: var(--rust);
+  background: transparent;
+}
+.btn-swap:hover, .btn-swap.active {
+  background: var(--rust);
+  color: white;
+  box-shadow: 0 3px 10px rgba(192,87,42,0.2);
+}
+
+.swap-note {
+  display: none;
+  width: 100%;
+  margin-top: 10px;
+}
+.swap-note textarea {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1.5px solid rgba(192,87,42,0.3);
+  border-radius: 10px;
+  background: #FFF8F6;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  color: var(--dark);
+  resize: none;
+  min-height: 70px;
+  outline: none;
+}
+.swap-note textarea:focus { border-color: var(--rust); }
+.swap-note textarea::placeholder { color: #CCC; }
+
+/* ---- PROGRESS BAR ---- */
+.approval-progress {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 22px 26px;
+  margin: 36px 0 28px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.prog-label { font-size: 13px; color: var(--mid); font-weight: 500; white-space: nowrap; }
+.prog-bar-bg { flex: 1; height: 8px; background: var(--parchment); border-radius: 40px; overflow: hidden; }
+.prog-bar-fill { height: 100%; background: linear-gradient(90deg, var(--sage), var(--fern)); border-radius: 40px; transition: width 0.5s cubic-bezier(0.4,0,0.2,1); width: 0%; }
+.prog-count { font-size: 13px; font-weight: 600; color: var(--fern); white-space: nowrap; }
+
+/* ---- FEEDBACK ---- */
+.feedback-section {
+  background: white;
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  padding: 28px;
+  margin-top: 36px;
+}
+.feedback-section h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.4rem;
+  color: var(--forest);
+  margin-bottom: 6px;
+}
+.feedback-section p {
+  font-size: 13px;
+  color: var(--soft);
+  margin-bottom: 16px;
+  font-weight: 300;
+}
+.feedback-section textarea {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: var(--cream);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13.5px;
+  color: var(--dark);
+  resize: vertical;
+  min-height: 100px;
+  outline: none;
+  margin-bottom: 16px;
+  transition: border-color 0.2s;
+}
+.feedback-section textarea:focus { border-color: var(--sage); }
+.feedback-section textarea::placeholder { color: #BBB; }
+
+.btn-submit {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 32px;
+  background: var(--fern);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 4px 16px rgba(45,90,27,0.25);
+  letter-spacing: 0.3px;
+}
+.btn-submit:hover { background: var(--forest); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(45,90,27,0.3); }
+
+/* ---- SUCCESS ---- */
+.success-msg {
+  display: none;
+  text-align: center;
+  padding: 28px;
+  background: var(--pale);
+  border: 1.5px solid var(--mint);
+  border-radius: 16px;
+  margin-top: 20px;
+}
+.success-msg .big-icon { font-size: 48px; margin-bottom: 12px; }
+.success-msg h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; color: var(--forest); margin-bottom: 8px; }
+.success-msg p { font-size: 13px; color: var(--soft); font-weight: 300; }
+
+/* ---- PRINT ---- */
+.print-bar {
+  text-align: center;
+  margin-top: 32px;
+}
+.btn-print {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 28px;
+  background: transparent;
+  color: var(--fern);
+  border: 1.5px solid var(--fern);
+  border-radius: 12px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-print:hover { background: var(--pale); }
+
+/* ---- ANIMATIONS ---- */
+@keyframes fadeUp { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:translateY(0); } }
+.meal-card { animation: fadeUp 0.4s ease both; }
+.meal-card:nth-child(1) { animation-delay: 0.05s; }
+.meal-card:nth-child(2) { animation-delay: 0.1s; }
+.meal-card:nth-child(3) { animation-delay: 0.15s; }
+.meal-card:nth-child(4) { animation-delay: 0.2s; }
+.meal-card:nth-child(5) { animation-delay: 0.25s; }
+.meal-card:nth-child(6) { animation-delay: 0.3s; }
+.meal-card:nth-child(7) { animation-delay: 0.35s; }
+
+/* ---- PRINT STYLES ---- */
+@media print {
+  .hero { background: var(--forest) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .btn-approve, .btn-swap, .btn-print, .btn-submit, .ingredients-toggle, .feedback-section { display: none !important; }
+  .ingredients-list { display: block !important; }
+  .meal-card { break-inside: avoid; box-shadow: none !important; }
+  .approval-progress { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">🌿 Plant-Powered Meals · Week of March 23</div>
+  <h1>Your <em>Weekly</em><br>Breakfast & Lunch Menu</h1>
+  <p class="hero-sub">High fiber · High protein · No mushrooms or broccoli<br>Designed for gut health, weight loss & busy evenings</p>
+  <div class="hero-stats">
+    <span class="hero-pill">~1,400–1,500 cal/day</span>
+    <span class="hero-pill">25–30g fiber</span>
+    <span class="hero-pill">18–22 plant foods/day</span>
+    <span class="hero-pill">Under 15 min prep</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- Instructions -->
+  <div class="instructions">
+    <strong>Here's how this works:</strong> Review each breakfast and lunch below. Click <strong>✓ Looks great!</strong> to approve a meal, or <strong>↻ Request a swap</strong> if you'd like something different — you can leave a note explaining what you'd prefer. When you're done, hit <strong>Submit Feedback</strong> at the bottom!
+  </div>
+
+  <!-- Progress -->
+  <div class="approval-progress">
+    <span class="prog-label">Meals approved</span>
+    <div class="prog-bar-bg"><div class="prog-bar-fill" id="prog-fill"></div></div>
+    <span class="prog-count" id="prog-count">0 / 14</span>
+  </div>
+
+  <!-- BREAKFASTS -->
+  <div class="section-header">
+    <div class="section-icon">🌅</div>
+    <div>
+      <div class="section-title">Breakfasts</div>
+      <div class="section-count">7 mornings · ~420–450 calories each</div>
+    </div>
+  </div>
+
+  <div class="meals-grid" id="breakfasts"></div>
+
+  <!-- LUNCHES -->
+  <div class="section-header">
+    <div class="section-icon">☀️</div>
+    <div>
+      <div class="section-title">Lunches</div>
+      <div class="section-count">7 middays · ~510–545 calories each</div>
+    </div>
+  </div>
+
+  <div class="meals-grid" id="lunches"></div>
+
+  <!-- Feedback -->
+  <div class="feedback-section" id="feedback-section">
+    <h3>💬 Any Other Thoughts?</h3>
+    <p>Anything else you'd like to change, add, or let your dietitian know before the plan is finalized.</p>
+    <textarea id="general-feedback" placeholder="e.g. I'd love more smoothie options for breakfast, or I'm not sure about the tofu..."></textarea>
+    <button class="btn-submit" onclick="submitFeedback()">🌿 Submit My Feedback</button>
+  </div>
+
+  <div class="success-msg" id="success-msg">
+    <div class="big-icon">🌱</div>
+    <h3>Feedback Received!</h3>
+    <p>Your dietitian will review your responses and finalize the plan.<br>Get ready to start your plant-powered journey!</p>
+  </div>
+
+  <div class="print-bar">
+    <button class="btn-print" onclick="window.print()">🖨️ Print / Save as PDF</button>
+  </div>
+
+</div>
+
+<script>
+const meals = {
+  breakfasts: [
+    {
+      day: "Monday",
+      title: "Savory White Bean & Spinach Scramble",
+      desc: "A warm, protein-packed start — creamy beans meet fluffy eggs and wilted greens with roasted peppers and a hint of lemon and basil.",
+      cal: 420, protein: 22, fiber: 12, plants: 6, prep: "10 min",
+      ingredients: [
+        "2 large eggs", "½ cup cannellini beans (canned, drained)",
+        "1 cup baby spinach", "¼ cup roasted red peppers (jarred), sliced",
+        "6 fresh basil leaves", "1 tsp olive oil",
+        "1 clove garlic, minced", "Salt & black pepper to taste",
+        "1 slice whole grain sourdough bread", "Squeeze of fresh lemon"
+      ]
+    },
+    {
+      day: "Tuesday",
+      title: "Overnight Oats with Chia & Mango",
+      desc: "Creamy, no-cook oats loaded with tropical fruit and a nutty almond butter swirl. Prep the night before for a zero-effort morning.",
+      cal: 430, protein: 12, fiber: 11, plants: 6, prep: "3 min (night before)",
+      ingredients: [
+        "½ cup rolled oats", "¾ cup oat milk",
+        "1 tbsp chia seeds", "½ cup fresh or frozen mango, diced",
+        "¼ cup fresh raspberries", "1 tbsp almond butter",
+        "½ tsp cinnamon", "1 tsp maple syrup (optional)",
+        "Pinch of sea salt"
+      ]
+    },
+    {
+      day: "Wednesday",
+      title: "Mediterranean Avocado Toast",
+      desc: "Smashed avocado and white beans on crispy rye, piled with tomatoes and herbs. Filling, fresh, and ready in 8 minutes.",
+      cal: 410, protein: 14, fiber: 13, plants: 7, prep: "8 min",
+      ingredients: [
+        "2 slices whole grain rye bread, toasted", "½ ripe avocado",
+        "¼ cup white beans (cannellini), mashed", "½ cup cherry tomatoes, halved",
+        "Red pepper flakes to taste", "Zest of ½ lemon + squeeze of juice",
+        "1 tbsp fresh parsley or basil, chopped", "Flaky sea salt & black pepper",
+        "Drizzle of olive oil"
+      ]
+    },
+    {
+      day: "Thursday",
+      title: "Spicy Tofu Scramble Wrap",
+      desc: "Boldly spiced tofu with peppers and spinach in a warm tortilla — tastes like the best breakfast burrito, minus the meat.",
+      cal: 440, protein: 22, fiber: 10, plants: 7, prep: "12 min",
+      ingredients: [
+        "150g firm tofu, crumbled", "1 whole wheat tortilla (10-inch)",
+        "¼ tsp turmeric", "½ tsp cumin",
+        "1 jalapeño, finely diced", "½ roasted red pepper (jarred), sliced",
+        "1 cup baby spinach", "1 tsp olive oil",
+        "2 tbsp fresh salsa", "Salt & pepper to taste"
+      ]
+    },
+    {
+      day: "Friday",
+      title: "Berry Almond Smoothie Bowl",
+      desc: "Thick, spoonable smoothie topped with crunch and color — feels indulgent, tastes like dessert, fuels you for hours.",
+      cal: 420, protein: 13, fiber: 12, plants: 7, prep: "5 min",
+      ingredients: [
+        "1 cup frozen mixed berries", "½ frozen banana",
+        "½ cup oat milk", "1 tbsp almond butter",
+        "Toppings: 2 tbsp granola", "1 tsp chia seeds",
+        "1 tbsp sliced almonds", "½ cup fresh strawberries, sliced",
+        "Drizzle of honey or maple syrup (optional)"
+      ]
+    },
+    {
+      day: "Saturday",
+      title: "Almond Butter & Berry Yogurt Parfait",
+      desc: "Creamy layers of plant-based yogurt, crunchy granola, and fresh berries with a swirl of almond butter — feels like a treat, takes 5 minutes.",
+      cal: 445, protein: 15, fiber: 11, plants: 6, prep: "5 min",
+      ingredients: [
+        "¾ cup unsweetened coconut or almond yogurt", "¼ cup rolled oat granola",
+        "½ cup mixed fresh berries (blueberries, raspberries, strawberries)", "½ banana, sliced",
+        "1 tbsp almond butter", "1 tsp chia seeds",
+        "Drizzle of maple syrup (optional)", "Pinch of cinnamon"
+      ]
+    },
+    {
+      day: "Sunday",
+      title: "Full Mediterranean Breakfast Plate",
+      desc: "A leisurely weekend spread — no cooking required. Colorful, nourishing, and perfect for a slow Sunday morning.",
+      cal: 440, protein: 18, fiber: 11, plants: 8, prep: "5 min",
+      ingredients: [
+        "¼ cup hummus", "½ cucumber, sliced",
+        "¼ cup roasted red peppers (jarred), sliced", "8 kalamata olives",
+        "1 hard-boiled egg (batch boiled on Sunday prep day)", "2 whole grain pita triangles, toasted",
+        "Small handful mixed nuts (almonds, walnuts)", "Fresh mint leaves",
+        "Drizzle of olive oil & za'atar spice"
+      ]
+    }
+  ],
+  lunches: [
+    {
+      day: "Monday",
+      title: "Super Greek Quinoa Power Bowl",
+      desc: "The ultimate Mediterranean bowl — nutty quinoa, creamy chickpeas, crisp veggies, and a lemon-tahini dressing that ties it all together.",
+      cal: 520, protein: 18, fiber: 14, plants: 10, prep: "10 min",
+      ingredients: [
+        "¾ cup cooked quinoa", "½ cup chickpeas (canned, drained & rinsed)",
+        "½ cucumber, diced", "¼ cup roasted red peppers (jarred), sliced",
+        "8 kalamata olives, halved", "¼ red onion, thinly sliced",
+        "Large handful fresh parsley", "Lemon-tahini dressing:",
+        "1 tbsp tahini + juice of ½ lemon + 1 tsp olive oil + splash of water", "Salt & pepper"
+      ]
+    },
+    {
+      day: "Tuesday",
+      title: "Spicy Black Bean & Sweet Potato Burrito Bowl",
+      desc: "All the joy of a burrito without the wrap — smoky, spicy, creamy, and fresh all at once.",
+      cal: 540, protein: 16, fiber: 16, plants: 11, prep: "10 min",
+      ingredients: [
+        "½ cup cooked brown rice", "½ cup black beans (canned, drained)",
+        "½ cup roasted sweet potato cubes", "¼ cup shredded purple cabbage",
+        "¼ cup corn (frozen & thawed, or canned)", "3 tbsp fresh salsa",
+        "¼ avocado, sliced", "Chipotle tahini: 1 tbsp tahini + ½ tsp chipotle powder + squeeze lime",
+        "Fresh cilantro", "Lime wedge"
+      ]
+    },
+    {
+      day: "Wednesday",
+      title: "Creamy Tuscan White Bean Soup",
+      desc: "Silky, comforting soup that tastes like it simmered all day — ready in 15 minutes. The cashew cream finish makes it feel luxurious.",
+      cal: 510, protein: 17, fiber: 15, plants: 8, prep: "15 min",
+      ingredients: [
+        "1 can (400g) cannellini beans, drained", "½ cup sun-dried tomatoes (in oil), chopped",
+        "2 cups baby spinach", "3 cloves garlic, minced",
+        "1 sprig fresh rosemary (or ½ tsp dried)", "2 cups vegetable broth",
+        "2 tbsp raw cashews, blended with 3 tbsp water (cashew cream)", "1 tsp olive oil",
+        "Salt, pepper & chili flakes", "4–6 whole grain crackers"
+      ]
+    },
+    {
+      day: "Thursday",
+      title: "Big Italian Lentil & Roasted Veggie Bowl",
+      desc: "Hearty green lentils with roasted Mediterranean vegetables and a bright red wine vinegar dressing — like a warm Italian salad.",
+      cal: 530, protein: 19, fiber: 17, plants: 10, prep: "10 min",
+      ingredients: [
+        "¾ cup cooked French green lentils", "½ zucchini, roasted & sliced",
+        "½ cup cherry tomatoes, halved (roasted or fresh)", "¼ red onion, roasted",
+        "8 kalamata olives", "Large handful fresh basil",
+        "1 tbsp pine nuts", "Dressing: 1 tbsp olive oil + 1 tsp red wine vinegar + pinch oregano",
+        "Salt & pepper to taste"
+      ]
+    },
+    {
+      day: "Friday",
+      title: "Mexican Street Corn & Chickpea Salad",
+      desc: "Charred corn and roasted chickpeas with creamy lime dressing — bright, spicy, satisfying. Your new Friday obsession.",
+      cal: 520, protein: 15, fiber: 14, plants: 10, prep: "10 min",
+      ingredients: [
+        "½ cup corn (roasted or charred in a pan)", "½ cup chickpeas (roasted until crispy)",
+        "¼ red onion, finely diced", "1 jalapeño, finely diced",
+        "½ cup cherry tomatoes, halved", "¼ avocado, diced",
+        "Large handful cilantro", "Cashew cotija: 2 tbsp cashews blended fine with pinch salt",
+        "Dressing: 2 tbsp lime juice + 1 tbsp olive oil + ½ tsp chipotle powder", "Salt & pepper"
+      ]
+    },
+    {
+      day: "Saturday",
+      title: "Spicy Peanut Noodle Bowl",
+      desc: "Silky peanut sauce meets chewy noodles and crunchy fresh vegetables — bold, creamy, satisfying, and secretly packed with plants.",
+      cal: 545, protein: 20, fiber: 13, plants: 9, prep: "15 min",
+      ingredients: [
+        "90g whole wheat spaghetti, cooked", "½ cup shelled edamame",
+        "1 medium carrot, julienned or grated", "1 cup red cabbage, shredded",
+        "½ cucumber, julienned", "2 green onions, thinly sliced",
+        "1 tsp sesame seeds", "Peanut sauce: 2 tbsp peanut butter + 1 tsp soy sauce + 1 tsp grated ginger + 1 tsp sriracha + 1 tbsp lime juice + 2 tbsp warm water"
+      ]
+    },
+    {
+      day: "Sunday",
+      title: "Batch Cook Sunday Bowl",
+      desc: "Use everything you prepped this week to build the ultimate custom bowl. This is your reward for batch cooking — zero effort, maximum satisfaction.",
+      cal: 530, protein: 17, fiber: 15, plants: 10, prep: "5 min assembly",
+      ingredients: [
+        "¾ cup cooked quinoa or brown rice (from batch)", "½ cup beans of choice (from batch)",
+        "½ cup roasted vegetables (from batch)", "¼ avocado",
+        "Handful of fresh greens (arugula, spinach, or kale)", "Any fresh herbs on hand",
+        "Tahini drizzle: 1 tbsp tahini + squeeze lemon + splash water", "Lemon wedge",
+        "Salt, pepper & red pepper flakes"
+      ]
+    }
+  ]
+};
+
+let approvals = {};
+let swapNotes = {};
+let totalMeals = 14;
+
+function buildCards(data, containerId, prefix) {
+  const container = document.getElementById(containerId);
+  data.forEach((meal, i) => {
+    const id = `${prefix}-${i}`;
+    const card = document.createElement('div');
+    card.className = 'meal-card';
+    card.id = `card-${id}`;
+
+    const ingredientsList = meal.ingredients.map(ing => `<li>${ing}</li>`).join('');
+
+    card.innerHTML = `
+      <div class="card-top">
+        <div class="card-day">${meal.day}</div>
+        <div class="card-body">
+          <div class="card-title">${meal.title}</div>
+          <div class="card-desc">${meal.desc}</div>
+
+          <button class="ingredients-toggle" onclick="toggleIngredients('${id}', this)">
+            <span>🧾 View Ingredients & Amounts</span>
+            <span class="toggle-arrow">▾</span>
+          </button>
+          <div class="ingredients-list" id="ing-${id}">
+            <ul>${ingredientsList}</ul>
+          </div>
+
+          <div class="nutrition-strip">
+            <span class="nutr-pill cal">~${meal.cal} cal</span>
+            <span class="nutr-pill">🥩 ${meal.protein}g protein</span>
+            <span class="nutr-pill">🌾 ${meal.fiber}g fiber</span>
+            <span class="nutr-pill plants">🌿 ${meal.plants} plants</span>
+            <span class="nutr-pill">⏱ ${meal.prep}</span>
+          </div>
+
+          <div class="approval-row">
+            <span>Your verdict:</span>
+            <button class="btn-approve" id="approve-${id}" onclick="setApproval('${id}', 'approved')">✓ Looks great!</button>
+            <button class="btn-swap" id="swap-${id}" onclick="setApproval('${id}', 'swap')">↻ Request a swap</button>
+          </div>
+          <div class="swap-note" id="swap-note-${id}">
+            <textarea placeholder="What would you prefer instead? Any ingredients you'd like to change or avoid?" oninput="swapNotes['${id}'] = this.value"></textarea>
+          </div>
+        </div>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function toggleIngredients(id, btn) {
+  const list = document.getElementById(`ing-${id}`);
+  list.classList.toggle('visible');
+  btn.classList.toggle('open');
+  btn.querySelector('span:first-child').textContent = list.classList.contains('visible') ? '🧾 Hide Ingredients' : '🧾 View Ingredients & Amounts';
+}
+
+function setApproval(id, status) {
+  const card = document.getElementById(`card-${id}`);
+  const approveBtn = document.getElementById(`approve-${id}`);
+  const swapBtn = document.getElementById(`swap-${id}`);
+  const swapNote = document.getElementById(`swap-note-${id}`);
+
+  // Toggle off if clicking same button
+  if (approvals[id] === status) {
+    approvals[id] = null;
+    card.classList.remove('approved', 'swap-requested');
+    approveBtn.classList.remove('active');
+    swapBtn.classList.remove('active');
+    swapNote.style.display = 'none';
+    updateProgress();
+    return;
+  }
+
+  approvals[id] = status;
+  card.classList.remove('approved', 'swap-requested');
+  approveBtn.classList.remove('active');
+  swapBtn.classList.remove('active');
+
+  if (status === 'approved') {
+    card.classList.add('approved');
+    approveBtn.classList.add('active');
+    swapNote.style.display = 'none';
+  } else {
+    card.classList.add('swap-requested');
+    swapBtn.classList.add('active');
+    swapNote.style.display = 'block';
+  }
+
+  updateProgress();
+}
+
+function updateProgress() {
+  const responded = Object.values(approvals).filter(v => v !== null).length;
+  const pct = Math.round((responded / totalMeals) * 100);
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-count').textContent = `${responded} / ${totalMeals}`;
+}
+
+function submitFeedback() {
+  const generalFeedback = document.getElementById('general-feedback').value;
+
+  const allMeals = [
+    ...meals.breakfasts.map((m,i) => ({...m, id: `b-${i}`, type: 'Breakfast'})),
+    ...meals.lunches.map((m,i) => ({...m, id: `l-${i}`, type: 'Lunch'}))
+  ];
+
+  const approved = [], swaps = [], noResponse = [];
+  allMeals.forEach(m => {
+    const label = `${m.type} – ${m.day}: ${m.title}`;
+    if (approvals[m.id] === 'approved') approved.push(label);
+    else if (approvals[m.id] === 'swap') swaps.push({ label, note: swapNotes[m.id] || '' });
+    else noResponse.push(label);
+  });
+
+  // Build PDF using jsPDF
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'pt', format: 'letter' });
+  const W = doc.internal.pageSize.getWidth();
+  const margin = 48;
+  const contentW = W - margin * 2;
+  let y = 0;
+
+  function checkPage(needed) {
+    if (y + needed > doc.internal.pageSize.getHeight() - 48) {
+      doc.addPage();
+      y = 48;
+    }
+  }
+
+  // Header band
+  doc.setFillColor(30, 58, 26);
+  doc.rect(0, 0, W, 90, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(22);
+  doc.text('🌿  Meal Approval Summary', margin, 38);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(11);
+  doc.setTextColor(184, 217, 160);
+  doc.text('Plant-Powered Weekly Menu · Week of March 23, 2026', margin, 58);
+  doc.setTextColor(150, 190, 130);
+  doc.setFontSize(10);
+  doc.text(`Submitted: ${new Date().toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'})}`, margin, 76);
+
+  y = 112;
+
+  // Stats row
+  const stats = [
+    { label: 'Approved', val: approved.length, color: [45, 90, 27] },
+    { label: 'Swap Requested', val: swaps.length, color: [192, 87, 42] },
+    { label: 'No Response', val: noResponse.length, color: [150, 150, 150] },
+    { label: 'Total Meals', val: 14, color: [30, 58, 26] },
+  ];
+  const boxW = contentW / 4 - 8;
+  stats.forEach((s, i) => {
+    const x = margin + i * (boxW + 10);
+    doc.setFillColor(s.color[0], s.color[1], s.color[2]);
+    doc.roundedRect(x, y, boxW, 52, 6, 6, 'F');
+    doc.setTextColor(255,255,255);
+    doc.setFont('helvetica','bold');
+    doc.setFontSize(22);
+    doc.text(String(s.val), x + boxW/2, y + 28, { align: 'center' });
+    doc.setFontSize(9);
+    doc.setFont('helvetica','normal');
+    doc.text(s.label, x + boxW/2, y + 44, { align: 'center' });
+  });
+
+  y += 72;
+
+  function sectionHead(icon, title, color) {
+    checkPage(40);
+    doc.setFillColor(color[0], color[1], color[2]);
+    doc.roundedRect(margin, y, contentW, 32, 5, 5, 'F');
+    doc.setTextColor(255,255,255);
+    doc.setFont('helvetica','bold');
+    doc.setFontSize(13);
+    doc.text(`${icon}  ${title}`, margin + 12, y + 21);
+    y += 42;
+  }
+
+  function mealRow(text, bgColor, textColor, indent) {
+    checkPage(28);
+    const lines = doc.splitTextToSize(text, contentW - indent - 20);
+    const rowH = Math.max(28, lines.length * 14 + 14);
+    doc.setFillColor(bgColor[0], bgColor[1], bgColor[2]);
+    doc.roundedRect(margin, y, contentW, rowH, 3, 3, 'F');
+    doc.setTextColor(textColor[0], textColor[1], textColor[2]);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10.5);
+    doc.text(lines, margin + indent, y + 18);
+    y += rowH + 5;
+  }
+
+  function noteRow(text) {
+    if (!text) return;
+    checkPage(24);
+    const lines = doc.splitTextToSize(`Note: ${text}`, contentW - 48);
+    const rowH = lines.length * 13 + 12;
+    doc.setFillColor(255, 248, 246);
+    doc.roundedRect(margin + 16, y, contentW - 16, rowH, 3, 3, 'F');
+    doc.setDrawColor(192, 87, 42);
+    doc.setLineWidth(2);
+    doc.line(margin + 16, y, margin + 16, y + rowH);
+    doc.setLineWidth(0.5);
+    doc.setTextColor(150, 60, 30);
+    doc.setFont('helvetica', 'italic');
+    doc.setFontSize(9.5);
+    doc.text(lines, margin + 26, y + 14);
+    y += rowH + 5;
+  }
+
+  // Approved meals
+  if (approved.length > 0) {
+    sectionHead('✓', `Approved Meals (${approved.length})`, [45, 90, 27]);
+    approved.forEach(label => mealRow(`✓  ${label}`, [238, 247, 232], [30, 70, 20], 8));
+    y += 8;
+  }
+
+  // Swap requests
+  if (swaps.length > 0) {
+    sectionHead('↻', `Swap Requests (${swaps.length})`, [192, 87, 42]);
+    swaps.forEach(s => {
+      mealRow(`↻  ${s.label}`, [255, 245, 240], [140, 50, 20], 8);
+      if (s.note) noteRow(s.note);
+    });
+    y += 8;
+  }
+
+  // No response
+  if (noResponse.length > 0) {
+    sectionHead('–', `No Response (${noResponse.length})`, [160, 160, 160]);
+    noResponse.forEach(label => mealRow(`–  ${label}`, [248, 248, 248], [100, 100, 100], 8));
+    y += 8;
+  }
+
+  // General feedback
+  if (generalFeedback.trim()) {
+    checkPage(60);
+    sectionHead('💬', 'Additional Notes', [74, 100, 60]);
+    checkPage(40);
+    const lines = doc.splitTextToSize(generalFeedback, contentW - 24);
+    const boxH = lines.length * 14 + 20;
+    doc.setFillColor(244, 250, 240);
+    doc.roundedRect(margin, y, contentW, boxH, 4, 4, 'F');
+    doc.setTextColor(60, 80, 50);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10.5);
+    doc.text(lines, margin + 12, y + 16);
+    y += boxH + 12;
+  }
+
+  // mailto button area
+  checkPage(90);
+  y += 16;
+  doc.setFillColor(238, 247, 232);
+  doc.roundedRect(margin, y, contentW, 72, 8, 8, 'F');
+  doc.setDrawColor(74, 124, 47);
+  doc.setLineWidth(1);
+  doc.roundedRect(margin, y, contentW, 72, 8, 8, 'S');
+
+  doc.setTextColor(30, 58, 26);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(12);
+  doc.text('📧  Ready to send? Click the button below to email your feedback!', margin + 16, y + 22);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9.5);
+  doc.setTextColor(80, 100, 70);
+  doc.text('This will open your email app pre-addressed to your dietitian.', margin + 16, y + 38);
+
+  // Mailto button
+  const btnX = margin + 16;
+  const btnY = y + 48;
+  const btnW = 220;
+  const btnH = 26;
+  doc.setFillColor(45, 90, 27);
+  doc.roundedRect(btnX, btnY, btnW, btnH, 5, 5, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(11);
+  doc.text('✉️  Send to My Dietitian', btnX + btnW/2, btnY + 17, { align: 'center' });
+
+  // Add mailto link over the button
+  const subject = encodeURIComponent('My Meal Approval Feedback – Week of March 23');
+  const body = encodeURIComponent(
+    `Hi Brigette!\n\nPlease find my meal feedback attached.\n\nQuick summary:\n✓ Approved: ${approved.length} meals\n↻ Swap requests: ${swaps.length} meals\n\n${generalFeedback ? 'Additional notes: ' + generalFeedback : ''}\n\nTalk soon! 🌿`
+  );
+  doc.link(btnX, btnY, btnW, btnH, { url: `mailto:Brigettemonique@me.com?subject=${subject}&body=${body}` });
+
+  // Footer
+  const totalPages = doc.internal.getNumberOfPages();
+  for (let p = 1; p <= totalPages; p++) {
+    doc.setPage(p);
+    doc.setFontSize(8);
+    doc.setTextColor(180, 180, 180);
+    doc.setFont('helvetica', 'normal');
+    doc.text('🌿  Plant-Powered Meals · Personalized by your dietitian', margin, doc.internal.pageSize.getHeight() - 20);
+    doc.text(`Page ${p} of ${totalPages}`, W - margin, doc.internal.pageSize.getHeight() - 20, { align: 'right' });
+  }
+
+  // Open PDF in new tab so she can click the mailto button
+  const pdfBlob = doc.output('blob');
+  const pdfUrl = URL.createObjectURL(pdfBlob);
+  window.open(pdfUrl, '_blank');
+
+  // Also trigger download as backup
+  doc.save('meal-feedback-march23.pdf');
+
+  document.getElementById('feedback-section').style.display = 'none';
+  document.getElementById('success-msg').style.display = 'block';
+  document.getElementById('success-msg').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+// Build everything
+buildCards(meals.breakfasts, 'breakfasts', 'b');
+buildCards(meals.lunches, 'lunches', 'l');
+</script>
+</body>
+</html>
